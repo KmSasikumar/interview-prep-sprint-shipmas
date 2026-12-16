@@ -1,16 +1,270 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Interview Prep Sprint — Merry Shipmas</title>
-<style>*{box-sizing:border-box}body{font-family:system-ui;margin:0;background:#0b1020;color:#eef2ff}main{max-width:760px;margin:auto;padding:32px 20px}input,button{font-size:16px;padding:12px;border-radius:10px;border:1px solid #334}input{width:100%;margin:8px 0;background:#131a33;color:#fff}button{background:#4fe3b0;border:0;font-weight:700;cursor:pointer}#out{white-space:pre-wrap;background:#131a33;padding:16px;border-radius:12px;margin-top:16px}#badge{color:#4fe3b0;margin-top:10px;font-size:14px}</style></head>
-<body><main><h1>🎄 Interview Prep Sprint</h1>
-<p>I built this during Merry Shipmas week. Pick a role and topic — I generate 3 rapid-fire interview questions with hints, powered live by an open model on Nebius Token Factory.</p>
-<label>Role<input id="role" value="Full Stack Developer"></label>
-<label>Topic<input id="topic" value="React, Node APIs and SQL"></label>
-<button id="go">Generate my sprint</button>
-<div id="badge"></div><div id="out">Your questions will appear here.</div>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Prep Sprint — I built this for Merry Shipmas</title>
+<meta name="description" content="I turn any role + topic into 3 rapid-fire interview questions with hints in seconds, powered live by an open model on Nebius Token Factory.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Raleway:wght@400;600;700&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --pine:#0B1611; --surface:#12231D; --line:#2A3F34;
+    --gold:#E9C46A; --gold2:#E8B85C; --on-gold:#3A2E0D; --mint:#7EDCA9;
+    --cream:#F2EAD9; --muted:#A8B5A5; --coral:#FFB4A8;
+  }
+  html,body{margin:0;padding:0}
+  body{
+    font-family:Raleway,system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:var(--cream); min-height:100vh;
+    background:
+      radial-gradient(900px 520px at 50% -10%, rgba(46,107,79,.55), transparent 65%),
+      radial-gradient(700px 420px at 88% 110%, rgba(233,196,106,.14), transparent 60%),
+      radial-gradient(600px 380px at 6% 96%, rgba(126,220,169,.10), transparent 60%),
+      var(--pine);
+    position:relative; overflow-x:hidden;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.5;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, rgba(242,234,217,.8), transparent 60%),
+      radial-gradient(1px 1px at 28% 64%, rgba(233,196,106,.9), transparent 60%),
+      radial-gradient(1.5px 1.5px at 44% 10%, rgba(126,220,169,.8), transparent 60%),
+      radial-gradient(1px 1px at 61% 38%, rgba(242,234,217,.7), transparent 60%),
+      radial-gradient(1.5px 1.5px at 76% 16%, rgba(233,196,106,.8), transparent 60%),
+      radial-gradient(1px 1px at 88% 52%, rgba(242,234,217,.8), transparent 60%),
+      radial-gradient(1px 1px at 18% 86%, rgba(126,220,169,.7), transparent 60%),
+      radial-gradient(1.5px 1.5px at 93% 82%, rgba(233,196,106,.7), transparent 60%),
+      radial-gradient(1px 1px at 52% 90%, rgba(242,234,217,.6), transparent 60%),
+      radial-gradient(1px 1px at 35% 30%, rgba(242,234,217,.6), transparent 60%);
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 18px 40px;position:relative}
+  .panel{
+    background:linear-gradient(160deg, rgba(18,35,29,.92), rgba(14,29,22,.94));
+    border:1px solid var(--line); border-radius:24px;
+    box-shadow:0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(242,234,217,.06);
+    padding:30px; display:grid; grid-template-columns:1fr; gap:30px;
+  }
+  @media(min-width:920px){ .panel{grid-template-columns:1fr 1.08fr; padding:40px; gap:40px} .wrap{padding-top:44px} }
+  .pills{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+  .pill{
+    font-family:"Red Hat Mono",ui-monospace,monospace; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; padding:7px 12px; border-radius:999px;
+    border:1px solid var(--line); color:var(--mint); background:rgba(126,220,169,.07);
+  }
+  .pill.gold{color:var(--gold);border-color:rgba(233,196,106,.4);background:rgba(233,196,106,.08)}
+  h1{
+    font-family:"Playfair Display",Georgia,serif; font-weight:800;
+    font-size:clamp(38px,6vw,56px); line-height:1.05; margin:0 0 14px; letter-spacing:.01em;
+  }
+  h1 .accent{color:var(--gold)}
+  .intro{color:var(--muted); font-size:17px; line-height:1.6; margin:0 0 26px; max-width:46ch}
+  .intro b{color:var(--cream); font-weight:600}
+  .formcard{
+    background:rgba(8,17,13,.55); border:1px solid var(--line); border-radius:18px; padding:20px;
+  }
+  label{
+    display:block; font-family:"Red Hat Mono",ui-monospace,monospace; font-size:11px;
+    letter-spacing:.16em; text-transform:uppercase; color:var(--mint); margin:0 0 8px;
+  }
+  input{
+    width:100%; font:inherit; font-size:16px; color:var(--cream);
+    background:rgba(18,35,29,.9); border:1px solid var(--line); border-radius:12px;
+    padding:13px 14px; margin-bottom:16px; min-height:48px; outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  input:focus{border-color:var(--mint); box-shadow:0 0 0 3px rgba(126,220,169,.18)}
+  button#go{
+    width:100%; font:inherit; font-weight:700; font-size:17px; cursor:pointer;
+    color:var(--on-gold); background:linear-gradient(180deg,var(--gold),var(--gold2));
+    border:0; border-radius:999px; padding:15px 22px; min-height:52px;
+    box-shadow:0 10px 26px rgba(233,196,106,.28);
+    transition:transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+  }
+  button#go:hover:not(:disabled){transform:translateY(-1px); box-shadow:0 14px 32px rgba(233,196,106,.36)}
+  button#go:active:not(:disabled){transform:translateY(0) scale(.99)}
+  button#go:disabled{opacity:.75; cursor:wait}
+  .spinner{
+    width:18px;height:18px;border-radius:50%;flex:none;display:none;
+    border:3px solid rgba(58,46,13,.3); border-top-color:var(--on-gold);
+    animation:spin .7s linear infinite;
+  }
+  button#go.loading .spinner{display:block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #badge{
+    margin-top:16px; display:flex; align-items:center; gap:9px;
+    font-family:"Red Hat Mono",ui-monospace,monospace; font-size:12.5px; color:var(--muted);
+    border:1px solid var(--line); border-radius:999px; padding:9px 14px;
+    background:rgba(8,17,13,.5); word-break:break-word;
+  }
+  #badge .dot{width:9px;height:9px;border-radius:50%;background:var(--mint);flex:none;
+    box-shadow:0 0 0 0 rgba(126,220,169,.55); animation:pulse 2s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(126,220,169,0)}100%{box-shadow:0 0 0 0 rgba(126,220,169,0)}}
+  .outhead{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin:4px 0 18px;flex-wrap:wrap}
+  .outhead h2{font-family:"Playfair Display",Georgia,serif;font-size:30px;margin:0}
+  .outhead span{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .empty,.errorcard{
+    border:1.5px dashed var(--line); border-radius:18px; padding:30px 24px; text-align:center;
+    color:var(--muted); line-height:1.65; background:rgba(8,17,13,.4);
+  }
+  .empty .big{font-size:34px;display:block;margin-bottom:10px}
+  .errorcard{border-color:rgba(255,180,168,.5);color:var(--coral);text-align:left}
+  .qcard{
+    background:linear-gradient(165deg, rgba(24,44,36,.95), rgba(14,29,22,.95));
+    border:1px solid var(--line); border-radius:18px; padding:20px; margin-bottom:16px;
+    box-shadow:0 12px 30px rgba(0,0,0,.32);
+    animation:rise .45s ease both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .qtop{display:flex;gap:14px;align-items:flex-start}
+  .qnum{
+    flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:18px;
+    color:var(--on-gold);background:linear-gradient(180deg,var(--gold),var(--gold2));
+    box-shadow:0 6px 16px rgba(233,196,106,.3);
+  }
+  .qtext{font-size:17.5px;font-weight:600;line-height:1.5;padding-top:6px}
+  .hint{
+    margin:14px 0 0 52px;background:rgba(8,17,13,.65);border:1px solid rgba(126,220,169,.28);
+    border-radius:12px;padding:11px 14px;color:#CFE8D8;line-height:1.55;font-size:15px;
+  }
+  .hint b{color:var(--mint);font-weight:700}
+  code{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:.92em;color:var(--gold);
+    background:rgba(233,196,106,.1);border-radius:6px;padding:1px 6px}
+  @media(max-width:560px){ .hint{margin-left:0} .panel{padding:22px} }
+  .skeleton{border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;background:rgba(8,17,13,.45)}
+  .skeleton .bar{height:14px;border-radius:7px;margin-bottom:12px;
+    background:linear-gradient(90deg,rgba(242,234,217,.08),rgba(242,234,217,.2),rgba(242,234,217,.08));
+    background-size:200% 100%;animation:shimmer 1.2s infinite}
+  @keyframes shimmer{to{background-position:-200% 0}}
+  #copy{
+    display:none;margin-top:4px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;
+    color:var(--mint);background:transparent;border:1px solid rgba(126,220,169,.45);
+    border-radius:999px;padding:11px 20px;min-height:46px;transition:background .15s ease;
+  }
+  #copy:hover{background:rgba(126,220,169,.1)}
+  footer{margin-top:26px;color:var(--muted);font-size:14.5px;line-height:1.6}
+  footer a{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(233,196,106,.4)}
+  footer a:hover{border-bottom-color:var(--gold)}
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main class="panel">
+    <section>
+      <div class="pills">
+        <span class="pill gold">✦ Merry Shipmas Week</span>
+        <span class="pill">⚡ Nebius Token Factory</span>
+      </div>
+      <h1>Interview Prep <span class="accent">Sprint</span></h1>
+      <p class="intro">I built this festive warm-up for Shipmas week — pick a role and topic, and <b>I will fire off three rapid-fire interview questions</b> with one-line hints, generated live on an open model.</p>
+      <div class="formcard">
+        <label for="role">Role</label>
+        <input id="role" value="Frontend Developer" autocomplete="off">
+        <label for="topic">Topic</label>
+        <input id="topic" value="React hooks" autocomplete="off">
+        <button id="go"><span class="spinner"></span><span id="golabel">✦ Generate 3 Questions</span></button>
+        <div id="badge"><span class="dot"></span><span id="badgetext">live on Nebius Token Factory — my badge shows the real model, latency and speed after every run</span></div>
+      </div>
+      <footer>I shipped this solo for Merry Shipmas (Open Build + Nebius). My code is public: <a href="https://github.com/KmSasikumar/interview-prep-sprint-shipmas">github.com/KmSasikumar/interview-prep-sprint-shipmas</a></footer>
+    </section>
+    <section>
+      <div class="outhead">
+        <h2>Rapid-Fire Round</h2>
+        <span>3 Questions · 1-Line Hints</span>
+      </div>
+      <div id="out">
+        <div class="empty"><span class="big">🎄</span>Your three questions land here.<br>Pick a role and topic, then hit <b>Generate</b> — I will do the rest in seconds.</div>
+      </div>
+      <button id="copy">Copy my questions</button>
+    </section>
+  </main>
+</div>
 <script>
-go.onclick=async()=>{out.textContent='Generating…';badge.textContent='';
-try{const r=await fetch('/api/prep',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:role.value,topic:topic.value})});
-const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);
-out.textContent=d.text;badge.textContent=`Nebius live · model ${d.telemetry.model} · ${d.telemetry.latencyMs} ms · ${d.telemetry.tokensPerSec} tok/s`;
-}catch(e){out.textContent='Error: '+e.message}};
-</script></main><script src="https://app.merryshipmas.com/u.js" data-project="ai-job-application-assistant-working-1b542e"></script></body></html>
+  const $ = id => document.getElementById(id);
+  let lastText = "";
+  const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const rich = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+
+  function parseCards(text){
+    const cards = []; let cur = null;
+    for (const raw of text.split(/\r?\n/)){
+      const line = raw.trim(); if (!line) continue;
+      const q = line.match(/^(?:q(?:uestion)?\s*)?(\d+)[.)]\s*(.+)$/i);
+      const h = line.match(/^(?:[-*•]\s*)?hint\s*[:\-]\s*(.+)$/i);
+      if (q && (!cur || +q[1] === cards.length + 1)){
+        cur = { q: q[2].trim(), hint: "" }; cards.push(cur);
+      } else if (h && cur){
+        cur.hint = (cur.hint ? cur.hint + " " : "") + h[1].trim();
+      } else if (cur){
+        const inline = line.match(/^(.*?)\s*hint\s*[:\-]\s*(.+)$/i);
+        if (inline && !cur.hint){ cur.q += " " + inline[1].trim(); cur.hint = inline[2].trim(); }
+        else if (cur.hint) cur.hint += " " + line;
+        else cur.q += " " + line;
+      }
+    }
+    for (const c of cards){
+      if (!c.hint){
+        const m = c.q.match(/^(.*?)\s*(?:hint\s*[:\-]|→|->)\s*(.+)$/i);
+        if (m){ c.q = m[1].trim(); c.hint = m[2].trim(); }
+      }
+      c.q = c.q.replace(/\*+/g, "").trim(); c.hint = c.hint.replace(/\*+/g, "").trim();
+    }
+    return cards.filter(c => c.q);
+  }
+
+  function render(text){
+    const cards = parseCards(text);
+    if (cards.length >= 2){
+      $("out").innerHTML = cards.map((c, i) =>
+        `<article class="qcard" style="animation-delay:${i * 0.12}s">
+           <div class="qtop"><div class="qnum">${i + 1}</div><div class="qtext">${rich(c.q)}</div></div>
+           ${c.hint ? `<div class="hint"><b>💡 Hint:</b> ${rich(c.hint)}</div>` : ""}
+         </article>`).join("");
+    } else {
+      $("out").innerHTML = `<article class="qcard"><div class="qtext" style="white-space:pre-wrap">${esc(text)}</div></article>`;
+    }
+    $("copy").style.display = "inline-block";
+    $("copy").textContent = "Copy my questions";
+  }
+
+  $("copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(lastText); $("copy").textContent = "Copied ✓"; }
+    catch { $("copy").textContent = "Copy failed — select the text manually"; }
+  };
+
+  $("go").onclick = async () => {
+    const btn = $("go");
+    btn.disabled = true; btn.classList.add("loading");
+    $("golabel").textContent = "Generating…";
+    $("copy").style.display = "none";
+    $("out").innerHTML = [0,1,2].map(() =>
+      `<div class="skeleton"><div class="bar" style="width:82%"></div><div class="bar" style="width:58%"></div><div class="bar" style="width:40%"></div></div>`).join("");
+    try {
+      const r = await fetch("/api/prep", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ role: $("role").value, topic: $("topic").value })
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Something went wrong on my side — please try again.");
+      lastText = d.text;
+      render(d.text);
+      const t = d.telemetry || {};
+      $("badgetext").textContent = `${t.model || "open model"} · Nebius | ${t.latencyMs ?? "?"} ms | ${t.tokensPerSec ?? "?"} tok/s`;
+    } catch (e) {
+      $("out").innerHTML = `<div class="errorcard"><b>That run hit a wall.</b><br>${esc(e.message || String(e))}<br>Give it another tap — I usually recover in seconds.</div>`;
+    } finally {
+      btn.disabled = false; btn.classList.remove("loading");
+      $("golabel").textContent = "✦ Generate 3 Questions";
+    }
+  };
+</script>
+<script src="https://app.merryshipmas.com/u.js" data-project="ai-job-application-assistant-working-1b542e"></script>
+</body>
+</html>
