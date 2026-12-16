@@ -9,4 +9,4 @@ Pick a role and topic and I generate 3 rapid-fire interview questions with one-l
 NEBIUS_API_KEY=... NEBIUS_MODEL_ID=<active-catalog-model-id> npm start
 npm test
 ```
-Secrets stay server-side only, never in the repo. On Render I mount the key as a secret file (`/etc/secrets/nebius.env`) instead of an env var; the server reads either.
+Secrets stay server-side only, never in the repo. Live demo: https://kommamani012--interview-prep-sprint-shipmas-web.us-east.modal.run — I deploy on Modal (`modal_app.py`, key in a Modal secret) and mirror on Render (`server.js` proxies to Modal when no key is set on that host).

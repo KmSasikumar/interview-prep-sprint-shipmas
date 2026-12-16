@@ -62,7 +62,15 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const { role = 'Full Stack Developer', topic = 'React and APIs' } = JSON.parse(body || '{}');
-        if (!nebiusKey()) throw new Error('Live generation is being switched on right now — please try again in a bit.');
+        if (!nebiusKey()) {
+          // No key on this host: proxy to my Modal deployment, where the key
+          // lives in a Modal secret. Same response shape either way.
+          const upstream = process.env.PREP_UPSTREAM || 'https://kommamani012--interview-prep-sprint-shipmas-web.us-east.modal.run/api/prep';
+          const r = await fetch(upstream, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role, topic }) });
+          const data = await r.json().catch(() => ({ error: 'Live generation hiccuped — please try again in a bit.' }));
+          res.writeHead(r.status, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify(data));
+        }
         const out = await callNebius({ role: String(role).slice(0, 80), topic: String(topic).slice(0, 120) });
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(out));
