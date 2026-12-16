@@ -13,7 +13,7 @@ import urllib.request
 import modal
 
 app = modal.App("interview-prep-sprint-shipmas")
-image = modal.Image.debian_slim().add_local_file("index.html", "/root/index.html")
+image = modal.Image.debian_slim().add_local_file("index.html", "/root/index.html", copy=True)
 
 _hits = {}  # ip -> [timestamps], simple abuse cap so my token budget survives
 
