@@ -61,7 +61,13 @@ const server = http.createServer(async (req, res) => {
     req.on('data', (c) => (body += c));
     req.on('end', async () => {
       try {
-        const { role = 'Full Stack Developer', topic = 'React and APIs' } = JSON.parse(body || '{}');
+        const parsed = JSON.parse(body || '{}');
+        const role = String(parsed.role || '').trim().slice(0, 80);
+        const topic = String(parsed.topic || '').trim().slice(0, 120);
+        if (!role || !topic) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: 'Give me both a role and a topic first — I will not burn a model call on empty fields.' }));
+        }
         if (!nebiusKey()) {
           // No key on this host: proxy to my Modal deployment, where the key
           // lives in a Modal secret. Same response shape either way.
@@ -71,7 +77,7 @@ const server = http.createServer(async (req, res) => {
           res.writeHead(r.status, { 'Content-Type': 'application/json' });
           return res.end(JSON.stringify(data));
         }
-        const out = await callNebius({ role: String(role).slice(0, 80), topic: String(topic).slice(0, 120) });
+        const out = await callNebius({ role, topic });
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(out));
       } catch (e) {

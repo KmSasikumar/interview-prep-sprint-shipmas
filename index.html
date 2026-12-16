@@ -140,6 +140,18 @@
     background:linear-gradient(90deg,rgba(242,234,217,.08),rgba(242,234,217,.2),rgba(242,234,217,.08));
     background-size:200% 100%;animation:shimmer 1.2s infinite}
   @keyframes shimmer{to{background-position:-200% 0}}
+  .hintwrap{margin:14px 0 0 52px}
+  @media(max-width:560px){ .hintwrap{margin-left:0} }
+  .hintwrap .hint{margin:0}
+  .reveal{
+    font:inherit;font-weight:600;font-size:14.5px;cursor:pointer;color:var(--mint);
+    background:rgba(126,220,169,.08);border:1px dashed rgba(126,220,169,.45);
+    border-radius:12px;padding:11px 16px;min-height:44px;width:100%;text-align:left;
+    transition:background .15s ease;
+  }
+  .reveal:hover{background:rgba(126,220,169,.16)}
+  .warmnote{color:var(--muted);font-size:14.5px;margin:0 0 14px;text-align:center}
+  .fielderror{color:var(--coral);font-size:14.5px;margin:-6px 0 14px;display:none}
   #copy{
     display:none;margin-top:4px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;
     color:var(--mint);background:transparent;border:1px solid rgba(126,220,169,.45);
@@ -166,9 +178,10 @@
       <p class="intro">I built this festive warm-up for Shipmas week — pick a role and topic, and <b>I will fire off three rapid-fire interview questions</b> with one-line hints, generated live on an open model.</p>
       <div class="formcard">
         <label for="role">Role</label>
-        <input id="role" value="Frontend Developer" autocomplete="off">
+        <input id="role" value="Frontend Developer" autocomplete="off" maxlength="80">
         <label for="topic">Topic</label>
-        <input id="topic" value="React hooks" autocomplete="off">
+        <input id="topic" value="React hooks" autocomplete="off" maxlength="120">
+        <div class="fielderror" id="fielderror"></div>
         <button id="go"><span class="spinner"></span><span id="golabel">✦ Generate 3 Questions</span></button>
         <div id="badge"><span class="dot"></span><span id="badgetext">live on Nebius Token Factory — my badge shows the real model, latency and speed after every run</span></div>
       </div>
@@ -214,7 +227,8 @@
         const m = c.q.match(/^(.*?)\s*(?:hint\s*[:\-]|→|->)\s*(.+)$/i);
         if (m){ c.q = m[1].trim(); c.hint = m[2].trim(); }
       }
-      c.q = c.q.replace(/\*+/g, "").trim(); c.hint = c.hint.replace(/\*+/g, "").trim();
+      c.q = c.q.replace(/\*+/g, "").replace(/\s*(?:→|->)\s*answer\s*$/i, "").trim();
+      c.hint = c.hint.replace(/\*+/g, "").replace(/^answer\s*[:\-]?\s*/i, "").trim();
     }
     return cards.filter(c => c.q);
   }
@@ -225,7 +239,7 @@
       $("out").innerHTML = cards.map((c, i) =>
         `<article class="qcard" style="animation-delay:${i * 0.12}s">
            <div class="qtop"><div class="qnum">${i + 1}</div><div class="qtext">${rich(c.q)}</div></div>
-           ${c.hint ? `<div class="hint"><b>💡 Hint:</b> ${rich(c.hint)}</div>` : ""}
+           ${c.hint ? `<div class="hintwrap"><button class="reveal" type="button">💡 Reveal my hint when you are ready</button><div class="hint" hidden><b>💡 Hint:</b> ${rich(c.hint)}</div></div>` : ""}
          </article>`).join("");
     } else {
       $("out").innerHTML = `<article class="qcard"><div class="qtext" style="white-space:pre-wrap">${esc(text)}</div></article>`;
@@ -234,22 +248,36 @@
     $("copy").textContent = "Copy my questions";
   }
 
+  $("out").addEventListener("click", e => {
+    const b = e.target.closest(".reveal"); if (!b) return;
+    b.nextElementSibling.hidden = false; b.remove();
+  });
+  for (const id of ["role", "topic"])
+    $(id).addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
+
   $("copy").onclick = async () => {
     try { await navigator.clipboard.writeText(lastText); $("copy").textContent = "Copied ✓"; }
     catch { $("copy").textContent = "Copy failed — select the text manually"; }
   };
 
   $("go").onclick = async () => {
+    const role = $("role").value.trim(), topic = $("topic").value.trim();
+    const fe = $("fielderror");
+    if (!role || !topic){
+      fe.textContent = "Give me both a role and a topic first — I will not burn a model call on empty fields.";
+      fe.style.display = "block"; return;
+    }
+    fe.style.display = "none";
     const btn = $("go");
     btn.disabled = true; btn.classList.add("loading");
     $("golabel").textContent = "Generating…";
     $("copy").style.display = "none";
-    $("out").innerHTML = [0,1,2].map(() =>
+    $("out").innerHTML = `<p class="warmnote">🎄 Warming up my model — a cold start can take ~30s, then I sprint.</p>` + [0,1,2].map(() =>
       `<div class="skeleton"><div class="bar" style="width:82%"></div><div class="bar" style="width:58%"></div><div class="bar" style="width:40%"></div></div>`).join("");
     try {
       const r = await fetch("/api/prep", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ role: $("role").value, topic: $("topic").value })
+        body: JSON.stringify({ role, topic })
       });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Something went wrong on my side — please try again.");

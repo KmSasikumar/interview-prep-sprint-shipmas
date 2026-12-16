@@ -103,8 +103,12 @@ def web():
                     break
             try:
                 payload = json.loads(raw or b"{}")
-                role = str(payload.get("role", "Full Stack Developer"))[:80]
-                topic = str(payload.get("topic", "React and APIs"))[:120]
+                role = str(payload.get("role", "")).strip()[:80]
+                topic = str(payload.get("topic", "")).strip()[:120]
+                if not role or not topic:
+                    return await _send(send, 400, json.dumps(
+                        {"error": "Give me both a role and a topic first — I will not burn a model call on empty fields."}
+                    ).encode(), "application/json")
                 out = await asyncio.to_thread(_call_nebius, role, topic)
                 return await _send(send, 200, json.dumps(out).encode(), "application/json")
             except Exception:
