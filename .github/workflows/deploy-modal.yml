@@ -1,0 +1,29 @@
+name: Deploy to Modal
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [modal_app.py, index.html, .github/workflows/deploy-modal.yml]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install modal python-dotenv
+      - name: Create/update Nebius secret on Modal
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
+        run: |
+          printf 'NEBIUS_API_KEY=%s\n' "$NEBIUS_API_KEY" > /tmp/nebius.env
+          modal secret create interview-prep-nebius --force --from-dotenv /tmp/nebius.env
+          rm /tmp/nebius.env
+      - name: Deploy app
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: modal deploy modal_app.py
