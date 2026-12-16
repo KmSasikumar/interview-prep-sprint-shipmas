@@ -82,7 +82,7 @@ async def _send(send, status, body, content_type):
     },
 )
 @modal.asgi_app()
-def web(index_bytes=_INDEX_BYTES):
+def web():
     async def asgi(scope, receive, send):
         path = scope.get("path", "/")
         method = scope.get("method", "GET")
@@ -111,8 +111,6 @@ def web(index_bytes=_INDEX_BYTES):
                 return await _send(send, 502, json.dumps(
                     {"error": "Live generation hiccuped — please try again in a bit."}
                 ).encode(), "application/json")
-        if index_bytes:
-            return await _send(send, 200, index_bytes, "text/html")
         with open("/root/index.html", "rb") as f:
             return await _send(send, 200, f.read(), "text/html")
 
