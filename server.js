@@ -62,7 +62,7 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const { role = 'Full Stack Developer', topic = 'React and APIs' } = JSON.parse(body || '{}');
-        if (!nebiusKey()) throw new Error('NEBIUS_API_KEY not set on server');
+        if (!nebiusKey()) throw new Error('Live generation is being switched on right now — please try again in a bit.');
         const out = await callNebius({ role: String(role).slice(0, 80), topic: String(topic).slice(0, 120) });
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(out));
