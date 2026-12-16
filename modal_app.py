@@ -17,6 +17,11 @@ image = modal.Image.debian_slim().add_local_file("index.html", "/root/index.html
 
 _hits = {}  # ip -> [timestamps], simple abuse cap so my token budget survives
 
+# Bake the page into the deployed function so page updates ship with the code
+# (a mounted file kept serving the previous version from warm containers).
+_INDEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
+_INDEX_BYTES = open(_INDEX, "rb").read() if os.path.exists(_INDEX) else None
+
 
 def _rate_limited(ip):
     now = time.time()
@@ -69,6 +74,7 @@ async def _send(send, status, body, content_type):
 
 @app.function(
     image=image,
+    scaledown_window=10,
     secrets=[modal.Secret.from_name("interview-prep-nebius")],
     env={
         "NEBIUS_MODEL_ID": "Qwen/Qwen3-30B-A3B-Instruct-2507",
@@ -76,7 +82,7 @@ async def _send(send, status, body, content_type):
     },
 )
 @modal.asgi_app()
-def web():
+def web(index_bytes=_INDEX_BYTES):
     async def asgi(scope, receive, send):
         path = scope.get("path", "/")
         method = scope.get("method", "GET")
@@ -105,6 +111,8 @@ def web():
                 return await _send(send, 502, json.dumps(
                     {"error": "Live generation hiccuped — please try again in a bit."}
                 ).encode(), "application/json")
+        if index_bytes:
+            return await _send(send, 200, index_bytes, "text/html")
         with open("/root/index.html", "rb") as f:
             return await _send(send, 200, f.read(), "text/html")
 
